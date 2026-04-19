@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Multi-Player Pro v3</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #050505; color: white; text-align: center; margin: 0; padding: 10px; }
+        .controls { 
+            background: #111; padding: 15px; border-radius: 15px; 
+            position: sticky; top: 10px; z-index: 1000; margin-bottom: 20px;
+            border: 1px solid #ff0000; box-shadow: 0 5px 20px rgba(255,0,0,0.2);
+        }
+        input { width: 85%; padding: 12px; border-radius: 8px; border: 1px solid #444; margin-bottom: 10px; background: #222; color: white; }
+        button { 
+            width: 85%; padding: 12px; background: #ff0000; color: #fff; 
+            border: none; border-radius: 8px; font-weight: bold; font-size: 16px;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .player-box { background: #111; border-radius: 8px; border: 1px solid #222; overflow: hidden; position: relative; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; }
+        .video-container iframe { position: absolute; top:0; left:0; width:100%; height:100%; }
+        .loader-text { font-size: 10px; color: #ff0000; padding: 5px; }
+        .status { margin-top: 10px; font-size: 12px; color: #aaa; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <h2 style="margin: 0 0 10px 0; color: #ff0000;">YT Multi-Player Pro</h2>
+        <input type="text" id="masterUrl" placeholder="YouTube Link එක මෙතනට පේස්ට් කරන්න">
+        <button id="mainBtn" onclick="startMultiPlay()">START 10x PLAYBACK</button>
+        <div class="status" id="statusMsg">වැඩ කරන්නේ නැත්නම් Chrome Desktop Site On කරන්න.</div>
+    </div>
+
+    <div class="grid" id="playerGrid">
+        </div>
+
+    <script>
+        async function startMultiPlay() {
+            let url = document.getElementById('masterUrl').value.trim();
+            if(!url) return alert("ලින්ක් එකක් පේස්ට් කරන්න!");
+
+            let vId = extractId(url);
+            const grid = document.getElementById('playerGrid');
+            const btn = document.getElementById('mainBtn');
+            const status = document.getElementById('statusMsg');
+
+            grid.innerHTML = ''; // Clear existing
+            btn.disabled = true;
+            btn.innerText = "LOADING VIDEOS...";
+            btn.style.background = "#555";
+
+            for (let i = 1; i <= 10; i++) {
+                status.innerText = `Loading Player ${i}/10...`;
+                
+                let playerHtml = `
+                    <div class="player-box">
+                        <div class="loader-text">Player ${i}</div>
+                        <div class="video-container">
+                            <iframe 
+                                src="https://www.youtube.com/embed/${vId}?autoplay=1&mute=1&playlist=${vId}&loop=1&enablejsapi=1" 
+                                frameborder="0" 
+                                allow="autoplay; encrypted-media" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>`;
+                
+                grid.insertAdjacentHTML('beforeend', playerHtml);
+                
+                // YouTube එකෙන් Block කරන එක නවත්තන්න තත්පර 1.5ක පරතරයක් තියනවා
+                await new Promise(resolve => setTimeout(resolve, 1500)); 
+            }
+
+            btn.disabled = false;
+            btn.innerText = "PLAY ALL 10 VIDEOS";
+            btn.style.background = "#ff0000";
+            status.innerText = "All 10 players loaded successfully!";
+        }
+
+        function extractId(url) {
+            let videoId = "";
+            try {
+                if (url.includes("shorts/")) {
+                    videoId = url.split("shorts/")[1].split("?")[0].split("&")[0];
+                } else if (url.includes("v=")) {
+                    videoId = url.split("v=")[1].split("&")[0];
+                } else if (url.includes("youtu.be/")) {
+                    videoId = url.split("youtu.be/")[1].split("?")[0];
+                } else if (url.includes("embed/")) {
+                    videoId = url.split("embed/")[1].split("?")[0];
+                } else {
+                    videoId = url;
+                }
+            } catch (e) {
+                videoId = url;
+            }
+            return videoId.trim();
+        }
+    </script>
+</body>
+</html>
